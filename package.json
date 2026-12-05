@@ -8,6 +8,9 @@
   "scripts": {
     "dev": "plasmo dev --hmr-host=0.0.0.0",
     "build": "plasmo build",
+    "start:firefox": "pnpm dlx web-ext@8 run --source-dir build/firefox-mv3-prod",
+    "build:firefox": "node scripts/build-firefox.mjs",
+    "lint:firefox": "pnpm dlx web-ext@8 lint --source-dir build/firefox-mv3-prod",
     "build:screenshot": "cross-env PLASMO_PUBLIC_SCREENSHOT_MODE=true plasmo build --tag=screenshot",
     "package": "plasmo package",
     "screenshot": "node ./screenshot.js"

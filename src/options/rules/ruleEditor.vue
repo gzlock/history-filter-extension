@@ -116,25 +116,25 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeMount, ref, watch } from 'vue';
 import { RuleMode, type Rule } from '~types';
-import { formatRawUrl } from '~utils';
+import { api, formatRawUrl } from '~utils';
 import RuleTester from './ruleTester.vue';
 
-const strEnable = chrome.i18n.getMessage('enable');
-const strAddRule = chrome.i18n.getMessage('addRule');
-const strEditRule = chrome.i18n.getMessage('editRule');
-const strSave = chrome.i18n.getMessage('save');
-const strEmptyRulePattern = chrome.i18n.getMessage('emptyRulePattern');
-const strEnableWildcard = chrome.i18n.getMessage('enableWildcard');
-const strWildCardStarDisc = chrome.i18n.getMessage('wildcardStarDisc');
-const strWildCardQuestionMarkDisc = chrome.i18n.getMessage('wildcardQuestionMarkDisc');
-const strWildCard = chrome.i18n.getMessage('wildcard');
-const strWildCardDisc = chrome.i18n.getMessage('wildcardDisc');
-const strRuleMode = chrome.i18n.getMessage('ruleMode');
-const strModeDisable = chrome.i18n.getMessage('modeDisable');
-const strModeFllowGlobal = chrome.i18n.getMessage('modeFllowGlobal');
-const strModelBlock = chrome.i18n.getMessage('modelBlock');
-const strModelAllow = chrome.i18n.getMessage('modelAllow');
-const strRuleModeDisc = chrome.i18n.getMessage('ruleModeDisc');
+const strEnable = api.i18n.getMessage('enable');
+const strAddRule = api.i18n.getMessage('addRule');
+const strEditRule = api.i18n.getMessage('editRule');
+const strSave = api.i18n.getMessage('save');
+const strEmptyRulePattern = api.i18n.getMessage('emptyRulePattern');
+const strEnableWildcard = api.i18n.getMessage('enableWildcard');
+const strWildCardStarDisc = api.i18n.getMessage('wildcardStarDisc');
+const strWildCardQuestionMarkDisc = api.i18n.getMessage('wildcardQuestionMarkDisc');
+const strWildCard = api.i18n.getMessage('wildcard');
+const strWildCardDisc = api.i18n.getMessage('wildcardDisc');
+const strRuleMode = api.i18n.getMessage('ruleMode');
+const strModeDisable = api.i18n.getMessage('modeDisable');
+const strModeFllowGlobal = api.i18n.getMessage('modeFllowGlobal');
+const strModelBlock = api.i18n.getMessage('modelBlock');
+const strModelAllow = api.i18n.getMessage('modelAllow');
+const strRuleModeDisc = api.i18n.getMessage('ruleModeDisc');
 
 const props = defineProps<{ rule: Rule | undefined, onSubmit: (rule: Rule) => boolean }>();
 const rule = ref<Rule | undefined>();

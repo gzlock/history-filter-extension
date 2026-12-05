@@ -67,13 +67,13 @@
     import { ElText } from 'element-plus';
     import '~/style.css';
     import type { LogItem } from '~types';
-    import { clearLog, loadLogs } from '~utils';
+    import { api, clearLog, loadLogs } from '~utils';
 
-    const strLogTips = chrome.i18n.getMessage('logTips');
-    const strMatched = chrome.i18n.getMessage('matched');
-    const strIntercepted = chrome.i18n.getMessage('intercepted');
-    const strNotMatched = chrome.i18n.getMessage('notMatched');
-    const strClearLog = chrome.i18n.getMessage('clearLog');
+    const strLogTips = api.i18n.getMessage('logTips');
+    const strMatched = api.i18n.getMessage('matched');
+    const strIntercepted = api.i18n.getMessage('intercepted');
+    const strNotMatched = api.i18n.getMessage('notMatched');
+    const strClearLog = api.i18n.getMessage('clearLog');
 
     const logs = ref<LogItem[]>([
         { pattern: '=none=', url: 'https://example.com', timestamp: Date.now() },
@@ -84,7 +84,7 @@
         { pattern: 'd.com', url: 'https://d.com', timestamp: Date.now() },
     ]);
 
-    chrome.runtime.onMessage.addListener(async (request, sender, sendResponse) => {
+    api.runtime.onMessage.addListener((request, sender, sendResponse) => {
         if (request.type === 'blocked') {
             logs.value.push(request.log);
         }

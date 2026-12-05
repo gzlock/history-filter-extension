@@ -1,5 +1,5 @@
 import { RuleMode, type BackGroundRule } from "~types";
-import { addLog, clearConfig, formatRawUrl, loadConfig, saveConfig, wildcardToReg } from "~utils";
+import { addLog, api, clearConfig, formatRawUrl, loadConfig, saveConfig, wildcardToReg } from "~utils";
 
 // 1. 创建一个 Promise 来暴露加载状态
 let readyPromise: Promise<void> | null = null;
@@ -21,14 +21,14 @@ const PENDING_KEY = "pending_delete";
 const pendingDelete = new Set<string>();
 
 async function loadPending(): Promise<void> {
-    const r = await chrome.storage.local.get([PENDING_KEY]);
+    const r = await api.storage.local.get([PENDING_KEY]);
     const arr = (r && r[PENDING_KEY]) || [];
     pendingDelete.clear();
     for (const u of arr) pendingDelete.add(u);
 }
 
 async function savePending(): Promise<void> {
-    await chrome.storage.local.set({ [PENDING_KEY]: [...pendingDelete] });
+    await api.storage.local.set({ [PENDING_KEY]: [...pendingDelete] });
 }
 
 function ruleMatcher(rule: BackGroundRule, url: string): boolean {
@@ -40,7 +40,7 @@ function ruleMatcher(rule: BackGroundRule, url: string): boolean {
 
 // 所有活动标签页“当前条目”的 URL 集合（需要 tabs 权限读取普通网页 URL）
 async function getCurrentEntryUrls(): Promise<Set<string>> {
-    const tabs = await chrome.tabs.query({});
+    const tabs = await api.tabs.query({});
     const set = new Set<string>();
     for (const tab of tabs) {
         if (tab.url) set.add(tab.url);
@@ -55,10 +55,10 @@ async function getCurrentEntryUrls(): Promise<Set<string>> {
 async function safeDeleteUrl(rawUrl: string): Promise<"deleted" | "pending" | "skipped"> {
     const currentUrls = await getCurrentEntryUrls();
     if (currentUrls.has(rawUrl)) {
-        chrome.history.deleteUrl({ url: rawUrl });
+        api.history.deleteUrl({ url: rawUrl }).catch(() => {});
         return "deleted";
     }
-    const visits = await chrome.history.getVisits({ url: rawUrl });
+    const visits = await api.history.getVisits({ url: rawUrl });
     if (!visits || visits.length === 0) {
         return "skipped";
     }
@@ -74,16 +74,16 @@ async function flushPending(): Promise<void> {
     for (const u of [...pendingDelete]) {
         if (!currentUrls.has(u)) {
             pendingDelete.delete(u);
-            const visits = await chrome.history.getVisits({ url: u });
+            const visits = await api.history.getVisits({ url: u });
             if (visits && visits.length > 0) {
-                chrome.history.deleteUrl({ url: u });
+                api.history.deleteUrl({ url: u }).catch(() => {});
             }
             await savePending();
         }
     }
 }
 
-chrome.history.onVisited.addListener(async (item: chrome.history.HistoryItem) => {
+api.history.onVisited.addListener(async (item: chrome.history.HistoryItem) => {
     // 2. 确保加载完成
     if (readyPromise) {
         await readyPromise;
@@ -114,26 +114,26 @@ chrome.history.onVisited.addListener(async (item: chrome.history.HistoryItem) =>
             url: item.url
         };
         count++;
-        chrome.runtime.sendMessage({ type: 'popup', data: { rules: ruleUrls, count } }).catch(() => {});
+        api.runtime.sendMessage({ type: 'popup', data: { rules: ruleUrls, count } }).catch(() => {});
         if (showBadge) {
-            chrome.action.setBadgeText({ text: count.toString() });
+            api.action.setBadgeText({ text: count.toString() });
         }
         await addLog(log);
-        chrome.runtime.sendMessage({ type: 'blocked', log }).catch(() => {});
+        api.runtime.sendMessage({ type: 'blocked', log }).catch(() => {});
     }
 })
 
-chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
+api.runtime.onMessage.addListener((request, _sender, sendResponse) => {
     if (request.type === 'updated') {
         readyPromise = load();
     } else if (request.type === 'popup') {
-        chrome.runtime.sendMessage({ type: 'popup', data: { rules: ruleNames, count, isBlockRules } }).catch(() => {});
+        api.runtime.sendMessage({ type: 'popup', data: { rules: ruleNames, count, isBlockRules } }).catch(() => {});
     }
     sendResponse({ success: true });
 });
 
 // 标签页关闭：其导航栈销毁，可安全清理推迟集合中不再属于任何活动标签的 URL
-chrome.tabs.onRemoved.addListener(() => {
+api.tabs.onRemoved.addListener(() => {
     setTimeout(flushPending, 500);
 });
 
@@ -160,7 +160,7 @@ async function load(): Promise<void> {
     console.log('background', 'load', { isBlockRules, showBadge, rules: _rules }, `最终规则: ${ruleNames}`);
 
     if (!showBadge) {
-        chrome.action.setBadgeText({ text: '' });
+        api.action.setBadgeText({ text: '' });
     }
 
     // 恢复持久化的推迟集合，worker 重启后仍可继续清理孤儿历史

@@ -60,7 +60,7 @@ import { computed, onMounted, ref, watch, type Ref } from 'vue';
 import { Delete, Plus } from '@element-plus/icons-vue';
 import { RuleMode, type ExtConfig, type Rule } from '~types';
 import RuleEditor from './ruleEditor.vue';
-import { createId, loadConfig, saveConfig } from '~utils';
+import { api, createId, loadConfig, saveConfig } from '~utils';
 import type { ElTable } from 'element-plus';
 import { useDark, useToggle } from '@vueuse/core';
 
@@ -80,16 +80,16 @@ const config = ref<ExtConfig>({
     darkMode: false,
 });
 
-const strBlockRules = chrome.i18n.getMessage("blockRules");
-const strAllowRules = chrome.i18n.getMessage("allowRules");
-const strSearch = chrome.i18n.getMessage("search");
-const strRuleExists = chrome.i18n.getMessage("ruleExists");
-const strConfirmDelete = chrome.i18n.getMessage("confirmDelete");
-const strAddRule = chrome.i18n.getMessage("addRule");
-const strShowBadge = chrome.i18n.getMessage("showBadge");
-const strGlobalMode = chrome.i18n.getMessage("globalMode");
-const strDarkMode = chrome.i18n.getMessage("darkMode");
-const strRulesEmpty = chrome.i18n.getMessage("rulesEmpty");
+const strBlockRules = api.i18n.getMessage("blockRules");
+const strAllowRules = api.i18n.getMessage("allowRules");
+const strSearch = api.i18n.getMessage("search");
+const strRuleExists = api.i18n.getMessage("ruleExists");
+const strConfirmDelete = api.i18n.getMessage("confirmDelete");
+const strAddRule = api.i18n.getMessage("addRule");
+const strShowBadge = api.i18n.getMessage("showBadge");
+const strGlobalMode = api.i18n.getMessage("globalMode");
+const strDarkMode = api.i18n.getMessage("darkMode");
+const strRulesEmpty = api.i18n.getMessage("rulesEmpty");
 
 const search = ref('');
 const currentRow = ref<Rule | undefined>();
@@ -166,7 +166,7 @@ onMounted(async () => {
     }, { deep: true });
 });
 
-chrome.runtime.onMessage.addListener(async (request, sender, sendResponse) => {
+api.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.type === 'updated') {
         load();
         sendResponse({ success: true });
@@ -179,7 +179,7 @@ const load = async () => {
 }
 const save = async () => {
     await saveConfig(config.value);
-    chrome.runtime.sendMessage({ type: 'updated' });
+    api.runtime.sendMessage({ type: 'updated' }).catch(() => {});
 }
 
 

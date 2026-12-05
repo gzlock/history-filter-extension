@@ -1,4 +1,5 @@
 import type { ExtConfig, LogItem, Rule, StoredLogItem, StoredRule } from "~types";
+import { api } from "./api";
 
 export const toStoredRule = (rule: Rule): StoredRule => {
     return [rule.id, rule.pattern, rule.mode, rule.isWildcard ? 1 : 0];
@@ -33,11 +34,11 @@ export async function loadRules(): Promise<Rule[]> {
 
 export async function saveRules(rules: Rule[]) {
     const stored = rules.map(toStoredRule);
-    return chrome.storage.sync.set({ rules: stored });
+    return api.storage.sync.set({ rules: stored });
 }
 
 export async function saveIsBlockRules(isBlockRules: boolean) {
-    return chrome.storage.sync.set({ isBlockRules });
+    return api.storage.sync.set({ isBlockRules });
 }
 
 export async function loadConfig(): Promise<ExtConfig> {
@@ -51,13 +52,13 @@ export async function loadConfig(): Promise<ExtConfig> {
 }
 
 async function load<T>(key: string, defaultValue: T): Promise<T> {
-    const result = await chrome.storage.sync.get([key]);
+    const result = await api.storage.sync.get([key]);
     return result.hasOwnProperty(key) ? result[key] : defaultValue;
 }
 
 export async function saveConfig(config: ExtConfig) {
     const storedRules = config.rules.map(toStoredRule);
-    await chrome.storage.sync.set({
+    await api.storage.sync.set({
         isBlockRules: config.isBlockRules,
         showBadge: config.showBadge,
         rules: storedRules,
@@ -66,7 +67,7 @@ export async function saveConfig(config: ExtConfig) {
 }
 
 export async function loadLogs(): Promise<LogItem[]> {
-    const result = await chrome.storage.local.get(['logs']);
+    const result = await api.storage.local.get(['logs']);
     const stored = (result && result.logs) || [];
     return stored.map(fromStoredLog);
 }
@@ -79,16 +80,16 @@ export async function addLog(log: LogItem) {
             logs.shift();
         }
         const stored = logs.map(toStoredLog);
-        await chrome.storage.local.set({ logs: stored });
+        await api.storage.local.set({ logs: stored });
     });
 }
 export function clearConfig() {
     // 清空所有扩展配置
-    return chrome.storage.sync.clear();
+    return api.storage.sync.clear();
 }
 
 export function clearLog() {
-    return chrome.storage.local.clear();
+    return api.storage.local.clear();
 }
 
 export function createId(): string {

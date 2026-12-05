@@ -50,17 +50,17 @@
   import "element-plus/dist/index.css";
   import type { App } from "vue";
   import { onMounted, ref } from "vue";
-  import { saveIsBlockRules } from "~utils";
+  import { api, saveIsBlockRules } from "~utils";
   import { useDark, useToggle } from '@vueuse/core';
 
 
-  const strBlockRules = chrome.i18n.getMessage("blockRulesShort");
-  const strAllowRules = chrome.i18n.getMessage("allowRulesShort");
-  const strNoActiveRules = chrome.i18n.getMessage("noActiveRules");
-  const strActiveRules = chrome.i18n.getMessage("activeRules");
-  const strInterceptedCount = chrome.i18n.getMessage("interceptedCount");
-  const strOpenEditor = chrome.i18n.getMessage("openEditor");
-  const strOpenLog = chrome.i18n.getMessage("openLog");
+  const strBlockRules = api.i18n.getMessage("blockRulesShort");
+  const strAllowRules = api.i18n.getMessage("allowRulesShort");
+  const strNoActiveRules = api.i18n.getMessage("noActiveRules");
+  const strActiveRules = api.i18n.getMessage("activeRules");
+  const strInterceptedCount = api.i18n.getMessage("interceptedCount");
+  const strOpenEditor = api.i18n.getMessage("openEditor");
+  const strOpenLog = api.i18n.getMessage("openLog");
 
 
   const isBlockRules = ref(false);
@@ -85,10 +85,10 @@
   });
 
   onMounted(async () => {
-    chrome.runtime.sendMessage({ type: 'popup' });
+    api.runtime.sendMessage({ type: 'popup' }).catch(() => {});
   });
 
-  chrome.runtime.onMessage.addListener(async (request, sender, sendResponse) => {
+  api.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.type === 'popup') {
       rules.value = request.data.rules;
       count.value = request.data.count;
@@ -101,12 +101,12 @@
   });
   const handleIsBlockRulesChange = async (newValue: boolean) => {
     await saveIsBlockRules(newValue);
-    chrome.runtime.sendMessage({ type: 'updated' });
+    api.runtime.sendMessage({ type: 'updated' }).catch(() => {});
   }
   const openEditor = () => {
-    chrome.tabs.create({ url: chrome.runtime.getURL("options.html#rules") });
+    api.tabs.create({ url: api.runtime.getURL("options.html#rules") });
   }
   const openLog = () => {
-    chrome.tabs.create({ url: chrome.runtime.getURL("options.html#logs") });
+    api.tabs.create({ url: api.runtime.getURL("options.html#logs") });
   }
 </script>

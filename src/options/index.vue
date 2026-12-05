@@ -32,11 +32,12 @@ import { onMounted, ref, type App } from 'vue';
 import About from './about/index.vue';
 import Rules from './rules/index.vue';
 import Log from './log/index.vue';
+import { api } from '~utils';
 
 
-const tabEditor = chrome.i18n.getMessage("tabNameEditor");
-const tabLog = chrome.i18n.getMessage("tabNameLog");
-const tabAbout = chrome.i18n.getMessage("tabNameAbout");
+const tabEditor = api.i18n.getMessage("tabNameEditor");
+const tabLog = api.i18n.getMessage("tabNameLog");
+const tabAbout = api.i18n.getMessage("tabNameAbout");
 
 const tab = ref('rules');
 
@@ -45,7 +46,7 @@ defineOptions({
         // Use any plugins here:
         // app.use
         app.use(ElementPlus);
-        document.title = chrome.i18n.getMessage('extensionName');
+        document.title = api.i18n.getMessage('extensionName');
 
         // 增加关闭页面前的警告
         // window.addEventListener("beforeunload", (e) => {

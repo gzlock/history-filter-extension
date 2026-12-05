@@ -24,11 +24,11 @@
 <script setup lang="ts">
     import { ref, type Ref } from 'vue';
     import type { Rule } from '~types';
-    import { formatRawUrl, wildcardToReg } from '~utils';
+    import { api, formatRawUrl, wildcardToReg } from '~utils';
     import { Close, Check } from '@element-plus/icons-vue'
 
-    const strTest = chrome.i18n.getMessage("test");
-    const strTestInputAreaTips = chrome.i18n.getMessage("testInputAreaTips");
+    const strTest = api.i18n.getMessage("test");
+    const strTestInputAreaTips = api.i18n.getMessage("testInputAreaTips");
 
 
     const props = defineProps<{ rule: Rule | undefined }>()
